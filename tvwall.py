@@ -176,6 +176,26 @@ class WallWindow(Gtk.Window):
 
     def sink(self):
         self.get_window().lower()
+        GLib.timeout_add(100, self.restack)
+        return False
+
+    def restack(self):
+        """逼 Cinnamon 重排繪製順序，否則沒有其他視窗時桌面圖示會被蓋住。
+
+        只有桌面層視窗變動時，Cinnamon 只更新 X 的順序、不更新實際繪製的順序，
+        要等一般視窗出現才會重排，所以短暫放一個看不見的 1x1 視窗。
+        """
+        w = Gtk.Window(title="tvwall-restack")
+        w.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+        w.set_decorated(False)
+        w.set_accept_focus(False)
+        w.set_focus_on_map(False)
+        w.set_skip_taskbar_hint(True)
+        w.set_skip_pager_hint(True)
+        w.set_opacity(0)
+        w.set_default_size(1, 1)
+        w.show()
+        GLib.timeout_add(300, lambda: w.destroy())
         return False
 
 
